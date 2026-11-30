@@ -9,14 +9,14 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/admin/api/clientes")
+@RequestMapping("/admin/api/clientes/buscar")
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminClientApiController {
 
     private final UserService userService;
 
-    @GetMapping(value = "/buscar", params = {"criterio", "valor", "!dni"})
+    @GetMapping(params = {"criterio", "valor", "!dni"})
     public ResponseEntity<?> searchClients(@RequestParam String criterio, @RequestParam String valor) {
         try {
             return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore())
@@ -26,7 +26,7 @@ public class AdminClientApiController {
         }
     }
 
-    @GetMapping(value = "/buscar", params = {"dni", "!criterio", "!valor"})
+    @GetMapping(params = {"dni", "!criterio", "!valor"})
     public ResponseEntity<?> findByDni(@RequestParam String dni) {
         if (dni == null || !dni.matches("^[0-9]{8}$")) {
             return ResponseEntity.badRequest().body(Map.of("mensaje", "El DNI debe contener exactamente 8 dígitos."));

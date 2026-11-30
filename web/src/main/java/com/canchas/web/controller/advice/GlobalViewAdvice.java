@@ -1,7 +1,6 @@
 package com.canchas.web.controller.advice;
 
 import com.canchas.web.model.BusinessConfiguration;
-import com.canchas.web.model.User;
 import com.canchas.web.repository.UserRepository;
 import com.canchas.web.security.ActiveRoleAccess;
 import com.canchas.web.service.BusinessConfigurationService;

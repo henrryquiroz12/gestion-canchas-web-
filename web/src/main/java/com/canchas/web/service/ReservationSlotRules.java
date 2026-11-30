@@ -34,7 +34,7 @@ public class ReservationSlotRules {
                 List.of(Reservation.ReservationStatus.PENDIENTE, Reservation.ReservationStatus.CONFIRMADO))) {
             throw new TimeSlotUnavailableException("Ya existe una reserva para esa cancha en el horario seleccionado");
         }
-        if (blocks.findByCourtIdAndDateAndStartTime(court.getId(), date, time).filter(CourtBlock::isActive).isPresent()) {
+        if (blocks.findByCourtIdAndDateAndStartTime(court.getId(), date, time).filter(block -> block.isActive()).isPresent()) {
             throw new TimeSlotUnavailableException("El slot seleccionado se encuentra bloqueado.");
         }
         if (holds.findActive(court.getId(), date, LocalDateTime.now(clock)).stream()

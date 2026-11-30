@@ -1,11 +1,9 @@
 package com.canchas.web.service.impl;
 
 import com.canchas.web.dto.DashboardStatsDTO;
-import com.canchas.web.dto.EffectiveOperatingHoursDTO;
 import com.canchas.web.dto.ReservationRequestDTO;
 import com.canchas.web.exception.*;
 import com.canchas.web.model.*;
-import com.canchas.web.repository.CourtBlockRepository;
 import com.canchas.web.repository.CourtRepository;
 import com.canchas.web.repository.ReservationRepository;
 import com.canchas.web.service.BusinessConfigurationService;
@@ -14,7 +12,6 @@ import com.canchas.web.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,8 +19,8 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service("reservationService")
 @RequiredArgsConstructor
@@ -139,29 +136,42 @@ public class ReservationServiceImpl implements ReservationService {
     @Override
     public DashboardStatsDTO getDashboardStats() {
         DashboardStatsDTO stats = new DashboardStatsDTO();
+        List<Reservation> allReservations = reservationRepository.findAll();
         LocalDate today = LocalDate.now(clock);
         LocalDate startOfWeek = today.with(DayOfWeek.MONDAY);
         LocalDate endOfWeek = today.with(DayOfWeek.SUNDAY);
-        var cancelled = Reservation.ReservationStatus.CANCELADO;
 
-        stats.setWeeklyReservations(reservationRepository.countForDashboard(startOfWeek, endOfWeek, cancelled));
-        BigDecimal weeklyRevenue = reservationRepository.sumForDashboard(startOfWeek, endOfWeek, cancelled);
-        stats.setWeeklyRevenue(weeklyRevenue == null ? BigDecimal.ZERO : weeklyRevenue);
+        List<Reservation> weekReservations = allReservations.stream()
+                .filter(r -> !r.getReservationDate().isBefore(startOfWeek) && !r.getReservationDate().isAfter(endOfWeek))
+                .filter(r -> r.getStatus() != Reservation.ReservationStatus.CANCELADO)
+                .collect(Collectors.toList());
 
-        List<BigDecimal> monthlySales = new ArrayList<>(Collections.nCopies(12, BigDecimal.ZERO));
-        LocalDate startOfYear = today.withDayOfYear(1);
-        for (Object[] total : reservationRepository.monthlyTotalsForDashboard(
-                startOfYear, startOfYear.plusYears(1).minusDays(1), cancelled)) {
-            monthlySales.set(((Number) total[0]).intValue() - 1, (BigDecimal) total[1]);
+        stats.setWeeklyReservations(weekReservations.size());
+        stats.setWeeklyRevenue(weekReservations.stream()
+                .map(reservation -> reservation.getTotalAmount())
+                .reduce(BigDecimal.ZERO, (a, b) -> a.add(b)));
+
+        List<BigDecimal> monthlySales = new ArrayList<>();
+        for (int month = 1; month <= 12; month++) {
+            int m = month;
+            BigDecimal total = allReservations.stream()
+                    .filter(r -> r.getReservationDate().getYear() == today.getYear())
+                    .filter(r -> r.getReservationDate().getMonthValue() == m)
+                    .filter(r -> r.getStatus() != Reservation.ReservationStatus.CANCELADO)
+                    .map(reservation -> reservation.getTotalAmount())
+                    .reduce(BigDecimal.ZERO, (a, b) -> a.add(b));
+            monthlySales.add(total);
         }
         stats.setMonthlySales(monthlySales);
 
         Map<String, BigDecimal> salesByCourtType = new LinkedHashMap<>();
         for (Court.CourtType type : Court.CourtType.values()) {
-            salesByCourtType.put(type.name(), BigDecimal.ZERO);
-        }
-        for (Object[] total : reservationRepository.courtTypeTotalsForDashboard(cancelled)) {
-            salesByCourtType.put(((Court.CourtType) total[0]).name(), (BigDecimal) total[1]);
+            BigDecimal total = allReservations.stream()
+                    .filter(r -> r.getCourt().getType() == type)
+                    .filter(r -> r.getStatus() != Reservation.ReservationStatus.CANCELADO)
+                    .map(reservation -> reservation.getTotalAmount())
+                    .reduce(BigDecimal.ZERO, (a, b) -> a.add(b));
+            salesByCourtType.put(type.name(), total);
         }
         stats.setSalesByCourtType(salesByCourtType);
         return stats;

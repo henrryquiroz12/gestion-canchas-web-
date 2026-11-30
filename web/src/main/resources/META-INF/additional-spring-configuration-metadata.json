@@ -1,0 +1,24 @@
+{
+  "properties": [
+    {
+      "name": "fqs.admin.username",
+      "type": "java.lang.String",
+      "description": "Nombre de usuario del administrador inicial."
+    },
+    {
+      "name": "fqs.admin.password",
+      "type": "java.lang.String",
+      "description": "Contraseña del administrador inicial."
+    },
+    {
+      "name": "fqs.admin.email",
+      "type": "java.lang.String",
+      "description": "Correo del administrador inicial."
+    },
+    {
+      "name": "fqs.reservation-hold.minutes",
+      "type": "java.lang.Integer",
+      "description": "Duración de las reservas temporales en minutos."
+    }
+  ]
+}

@@ -33,7 +33,7 @@ class AdminReservationSearchTest {
     @Test
     void initialPageDoesNotQueryReservations() {
         ReservationService mocked = mock(ReservationService.class);
-        var controller = new AdminReservationController(mocked, null, null);
+        var controller = new AdminReservationController(mocked, null);
         assertEquals("admin/reservas/lista", controller.listReservations(new org.springframework.ui.ConcurrentModel()));
         verifyNoInteractions(mocked);
     }

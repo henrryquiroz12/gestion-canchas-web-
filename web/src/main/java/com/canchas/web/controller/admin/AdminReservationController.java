@@ -3,13 +3,10 @@ package com.canchas.web.controller.admin;
 import com.canchas.web.dto.ReservationRequestDTO;
 import com.canchas.web.model.Court;
 import com.canchas.web.model.Reservation;
-import com.canchas.web.model.User;
 import com.canchas.web.service.CourtService;
 import com.canchas.web.service.ReservationService;
-import com.canchas.web.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
@@ -29,7 +26,6 @@ import java.util.Map;
 public class AdminReservationController {
 
     private final ReservationService reservationService;
-    private final UserService userService;
     private final CourtService courtService;
 
     @GetMapping

@@ -2,7 +2,6 @@ package com.canchas.web.config;
 
 import com.canchas.web.security.CustomUserDetailsService;
 import com.canchas.web.security.ActiveRoleAccess;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
