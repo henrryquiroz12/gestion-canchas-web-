@@ -1,0 +1,32 @@
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: alumno
+      MYSQL_DATABASE: canchas_web
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/canchas_web.sql:/docker-entrypoint-initdb.d/canchas_web.sql:ro
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-palumno" ]
+      interval: 10s
+      retries: 12
+
+  web:
+    build: ./web
+    ports:
+      - "8081:8081"
+    environment:
+      FQS_DB_HOST: db
+      FQS_DB_PORT: 3306
+      FQS_DB_NAME: canchas_web
+      FQS_DB_USERNAME: root
+      FQS_DB_PASSWORD: alumno
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:
