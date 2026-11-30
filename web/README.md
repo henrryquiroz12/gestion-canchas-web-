@@ -82,10 +82,12 @@ AP2/
 Copia y descomprime el archivo ZIP del proyecto en la carpeta de tu preferencia (ejemplo: `D:\proyectos\AP2`).
 
 ### Paso 2: Importar la Base de Datos MySQL
-El archivo `database/canchas_web.sql` es la **única fuente de verdad** de la base de datos. Crea la estructura completa con charset `utf8mb4`, las 10 canchas con grass sintético, la configuración inicial del negocio y los torneos oficiales.
+El archivo `database/canchas_web.sql` es la **fuente de verdad para instalar el esquema completo y los datos iniciales**. Crea la estructura con charset `utf8mb4`, las 10 canchas con grass sintético, la configuración inicial del negocio y los torneos oficiales.
 
 > [!WARNING]
 > El script `database/canchas_web.sql` inicia con la instrucción `DROP DATABASE IF EXISTS canchas_web;`. Al ejecutarlo, se eliminarán y recrearán todas las tablas y datos de dicha base de datos.
+
+Para el arranque local, Hibernate crea las tablas de las entidades que falten sin eliminar las existentes. La base de datos indicada en `FQS_DB_NAME` debe existir. Esta creación no carga los datos de demostración; importa el script anterior solo si también necesitas ese catálogo inicial y después de respaldar cualquier dato existente. En producción, configura `FQS_JPA_DDL_AUTO=validate` y administra los cambios de esquema mediante migraciones.
 
 Puedes importarlo de dos maneras:
 
