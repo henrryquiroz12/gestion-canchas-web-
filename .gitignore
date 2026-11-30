@@ -1,0 +1,10 @@
+.vscode/
+logs/
+output/
+tmp/
+target/
+*.log
+payload.b64
+database/Seed*.java
+database/Seed*.ps1
+database/seed-*.log

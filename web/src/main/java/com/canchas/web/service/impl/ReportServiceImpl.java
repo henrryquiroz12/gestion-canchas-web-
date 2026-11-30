@@ -1,12 +1,10 @@
 package com.canchas.web.service.impl;
 
 import com.canchas.web.dto.ReportFilterDTO;
-import com.canchas.web.model.InternalReceipt;
 import com.canchas.web.model.Reservation;
 import com.canchas.web.model.User;
 import com.canchas.web.repository.InternalReceiptRepository;
 import com.canchas.web.repository.ReservationRepository;
-import com.canchas.web.repository.UserRepository;
 import com.canchas.web.service.ReportService;
 import com.canchas.web.util.ExcelGenerator;
 import com.canchas.web.util.PdfGenerator;
@@ -26,7 +24,6 @@ public class ReportServiceImpl implements ReportService {
 
     private final ReservationRepository reservationRepository;
     private final InternalReceiptRepository receiptRepository;
-    private final UserRepository userRepository;
     private final ExcelGenerator excelGenerator;
     private final PdfGenerator pdfGenerator;
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -105,12 +102,14 @@ public class ReportServiceImpl implements ReportService {
         List<Reservation> periodReservations = reservationRepository.findByReservationDateBetween(filter.getStartDate(), filter.getEndDate());
         Map<User, List<Reservation>> clientMap = periodReservations.stream()
             .filter(a -> a.getClient() != null && a.getStatus() != Reservation.ReservationStatus.CANCELADO)
-            .collect(Collectors.groupingBy(Reservation::getClient));
+            .collect(Collectors.groupingBy(reservation -> reservation.getClient()));
 
         for (Map.Entry<User, List<Reservation>> entry : clientMap.entrySet()) {
             User client = entry.getKey();
             List<Reservation> clientReservations = entry.getValue();
-            BigDecimal totalSpent = clientReservations.stream().map(Reservation::getTotalAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal totalSpent = clientReservations.stream()
+                    .map(reservation -> reservation.getTotalAmount())
+                    .reduce(BigDecimal.ZERO, (a, b) -> a.add(b));
             rows.add(List.of(
                     client.getFullName(),
                     client.getDni() != null ? client.getDni() : "-",

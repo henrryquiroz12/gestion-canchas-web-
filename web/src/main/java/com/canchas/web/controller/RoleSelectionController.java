@@ -7,7 +7,6 @@ import org.springframework.security.access.AccessDeniedException;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,11 +24,11 @@ public class RoleSelectionController {
         }
 
         boolean isAdmin = authentication.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
+                .map(authority -> authority.getAuthority())
                 .anyMatch(a -> a.equals("ROLE_ADMIN") || a.equals("ADMIN"));
 
         boolean isCliente = authentication.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
+                .map(authority -> authority.getAuthority())
                 .anyMatch(a -> a.equals("ROLE_CLIENTE") || a.equals("CLIENTE"));
 
         User user = userService.findByUsername(authentication.getName());
@@ -49,7 +48,7 @@ public class RoleSelectionController {
         }
 
         boolean isAdmin = authentication.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
+                .map(authority -> authority.getAuthority())
                 .anyMatch(a -> a.equals("ROLE_ADMIN") || a.equals("ADMIN"));
 
         if (!isAdmin) {
