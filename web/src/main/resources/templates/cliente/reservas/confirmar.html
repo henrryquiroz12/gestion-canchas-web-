@@ -8,6 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/public.css}">
     <link rel="stylesheet" th:href="@{/css/catalog.css}">
+    <link rel="stylesheet" th:href="@{/css/checkout.css}">
 </head>
 <body class="catalog-page">
 
@@ -15,106 +16,164 @@
     <div th:replace="~{fragments/layout :: navbar}"></div>
 
     <!-- Header -->
-    <header class="catalog-header" style="padding-bottom: 2rem; padding-top: 2rem;">
+    <header class="checkout-header">
         <div class="container">
-            <h1 class="catalog-title" style="font-size: 2rem;">Confirmar Reserva</h1>
-            <p class="catalog-lead">Verifica y confirma los detalles de tu alquiler.</p>
+            <span class="checkout-steps"><i class="bi bi-check2-circle"></i> Último paso</span>
+            <h1 class="checkout-title">Confirmar Reserva</h1>
+            <p class="checkout-lead">Revisa los detalles de tu alquiler y elige cómo quieres pagar.</p>
         </div>
     </header>
 
-    <!-- Contenido Principal -->
-    <main class="container catalog-main" style="min-height: 50vh; display: flex; justify-content: center; padding-bottom: 4rem;">
-        
-        <div style="width: 100%; max-width: 600px;">
-            <div th:if="${error}" class="alert-toast alert-toast--error mb-4" style="position: static; transform: none; width: 100%;">
+    <main class="container checkout-main">
+
+        <div class="checkout-alerts">
+            <div th:if="${error}" class="alert-toast alert-toast--error" style="position: static; transform: none; width: 100%;">
                 <i class="bi bi-exclamation-triangle"></i>
                 <span th:text="${error}"></span>
             </div>
-
-            <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
             <div th:replace="~{fragments/reservation-hold :: banner}"></div>
-            <form th:action="${holdConfirmation == true} ? @{/retenciones/confirmar} : @{/cliente/reservas}" method="post" th:object="${alquilerRequest}">
-                <input th:if="${holdConfirmation == true}" type="hidden" name="token" th:value="${visitorHold.token}">
-                <input type="hidden" th:field="*{canchaId}">
-                <input type="hidden" th:field="*{fechaAlquiler}">
-                <input type="hidden" th:field="*{horaInicio}">
-                
-                <div class="cancha-card" style="cursor: default; transition: none; padding: 2rem; border-radius: 14px; background: white; border: 1px solid var(--fqs-border); box-shadow: var(--shadow-sm); margin-bottom: 1.5rem;">
-                    <h2 style="font-size: 1.3rem; font-weight: 800; color: var(--fqs-navy); margin-top: 0; margin-bottom: 1.5rem; border-bottom: 1px solid var(--fqs-border); padding-bottom: 0.5rem;">Resumen de reserva</h2>
-                    
-                    <div style="display: grid; gap: 0.8rem;">
-                        <div style="display: flex; justify-content: space-between;">
-                            <span style="color: var(--fqs-text-muted);">Cancha:</span>
-                            <strong th:text="${cancha.nombre}" style="color: var(--fqs-navy);"></strong>
-                        </div>
-                        <div style="display: flex; justify-content: space-between;">
-                            <span style="color: var(--fqs-text-muted);">Tipo:</span>
-                            <strong th:text="${cancha.tipo}"></strong>
-                        </div>
-                        <div style="display: flex; justify-content: space-between;">
-                            <span style="color: var(--fqs-text-muted);">Fecha:</span>
-                            <strong th:text="${#temporals.format(alquilerRequest.fechaAlquiler, 'dd/MM/yyyy')}"></strong>
-                        </div>
-                        <div style="display: flex; justify-content: space-between;">
-                            <span style="color: var(--fqs-text-muted);">Horario:</span>
-                            <strong th:text="${slot.horaInicio} + ' - ' + ${slot.horaFin}"></strong>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; margin-top: 0.5rem;">
-                            <span style="color: var(--fqs-text-muted);">Precio base:</span>
-                            <strong th:text="'S/ ' + ${slot.precioBase}"></strong>
-                        </div>
-                        <div th:if="${slot.recargoIluminacion > 0}" style="display: flex; justify-content: space-between;">
-                            <span style="color: var(--fqs-text-muted);"><i class="bi bi-lightbulb-fill text-warning me-1"></i> Iluminación:</span>
-                            <strong th:text="'S/ ' + ${slot.recargoIluminacion}"></strong>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed var(--fqs-border);">
-                            <span style="color: var(--fqs-navy); font-weight: 600;">Subtotal Cancha:</span>
-                            <strong id="subtotalCancha" th:text="'S/ ' + ${slot.precioTotal}" style="color: var(--fqs-primary-hover);"></strong>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="cancha-card" style="cursor: default; transition: none; padding: 2rem; border-radius: 14px; background: white; border: 1px solid var(--fqs-border); box-shadow: var(--shadow-sm); margin-bottom: 1.5rem;">
-                    <h2 style="font-size: 1.3rem; font-weight: 800; color: var(--fqs-navy); margin-top: 0; margin-bottom: 1.5rem; border-bottom: 1px solid var(--fqs-border); padding-bottom: 0.5rem;">Método de Pago</h2>
-                    
-                    <div style="margin-bottom: 1rem;">
-                        <select th:field="*{metodoPago}" required class="form-select" style="width: 100%; min-height: 44px; padding: 0.6rem 1rem; border: 1px solid var(--fqs-border); border-radius: 8px; background: white; font-size: 1rem;">
-                            <option th:each="mp : ${metodosPago}" th:value="${mp}" th:text="${mp}"></option>
-                        </select>
-                    </div>
-                    <p style="color: var(--fqs-text-muted); font-size: 0.9rem; margin: 0;">
-                        <span style="margin-right: 0.5rem;">ℹ️</span> El pago se realizará presencialmente en el local.
-                    </p>
-                </div>
-
-                <div class="cancha-card" style="cursor: default; transition: none; padding: 2rem; border-radius: 14px; background: white; border: 1px solid var(--fqs-border); box-shadow: var(--shadow-sm);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-                        <span style="font-size: 1.2rem; font-weight: 700; color: var(--fqs-navy);">TOTAL A PAGAR:</span>
-                        <strong id="granTotal" style="font-size: 1.8rem; font-weight: 800; color: var(--fqs-primary-hover);" th:text="'S/ ' + ${#numbers.formatDecimal(slot.precioTotal, 1, 2)}"></strong>
-                    </div>
-                    
-                    <button th:if="${mercadoPagoTestEnabled == true}" type="submit"
-                            th:formaction="${holdConfirmation == true} ? @{/retenciones/pagar} : @{/cliente/reservas/pagar}"
-                            class="btn btn-outline" style="width: 100%; justify-content: center; min-height: 44px; font-weight: 700; margin-bottom: 0.75rem;">
-                        <i class="bi bi-credit-card-2-front me-2"></i> Pagar con Mercado Pago (prueba)
-                    </button>
-                    <button type="submit" th:attr="data-hold-confirm=${holdConfirmation == true} ? 'true' : null" class="btn btn-primary" style="width: 100%; justify-content: center; min-height: 46px; font-size: 1.05rem; font-weight: 700; margin-bottom: 1rem;">
-                        Confirmar Reserva y pagar presencialmente
-                    </button>
-                    <a th:href="@{/canchas/{id}(id=${cancha.id})}" class="btn btn-outline" style="width: 100%; justify-content: center; min-height: 44px; font-weight: 600;">
-                        Volver a horarios
-                    </a>
-                </div>
-            </form>
         </div>
+
+        <form th:action="${holdConfirmation == true} ? @{/retenciones/confirmar} : @{/cliente/reservas}" method="post" th:object="${alquilerRequest}">
+            <input th:if="${holdConfirmation == true}" type="hidden" name="token" th:value="${visitorHold.token}">
+            <input type="hidden" th:field="*{canchaId}">
+            <input type="hidden" th:field="*{fechaAlquiler}">
+            <input type="hidden" th:field="*{horaInicio}">
+
+            <div class="checkout-grid">
+
+                <!-- Resumen -->
+                <section class="checkout-card summary-card" aria-labelledby="summaryTitle">
+                    <div class="summary-hero">
+                        <span class="summary-kicker">Tu reserva</span>
+                        <div class="summary-court">
+                            <h2 id="summaryTitle" th:text="${cancha.nombre}">Cancha</h2>
+                            <span class="summary-type">
+                                <i class="bi bi-people-fill me-1"></i>
+                                <span th:text="${cancha.tipo?.name() == 'GRANDE'} ? 'Fútbol 7' : 'Fútbol 6'">Fútbol 6</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="summary-body">
+                        <div class="summary-facts">
+                            <div class="summary-fact">
+                                <i class="bi bi-calendar-event"></i>
+                                <div>
+                                    <small>Fecha</small>
+                                    <strong th:text="${#temporals.format(alquilerRequest.fechaAlquiler, 'dd/MM/yyyy')}"></strong>
+                                </div>
+                            </div>
+                            <div class="summary-fact">
+                                <i class="bi bi-clock"></i>
+                                <div>
+                                    <small>Horario</small>
+                                    <strong th:text="${slot.horaInicio} + ' - ' + ${slot.horaFin}"></strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="price-lines">
+                            <div class="price-line">
+                                <span>Precio por hora</span>
+                                <strong th:text="'S/ ' + ${slot.precioBase}"></strong>
+                            </div>
+                            <div th:if="${slot.recargoIluminacion > 0}" class="price-line">
+                                <span><i class="bi bi-lightbulb-fill"></i>Iluminación nocturna</span>
+                                <strong th:text="'S/ ' + ${slot.recargoIluminacion}"></strong>
+                            </div>
+                        </div>
+
+                        <div class="price-total">
+                            <span>Total a pagar</span>
+                            <strong id="granTotal" th:text="'S/ ' + ${#numbers.formatDecimal(slot.precioTotal, 1, 2)}"></strong>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Pago -->
+                <section class="checkout-card payment-card" aria-labelledby="paymentTitle">
+
+                    <th:block th:if="${mercadoPagoTestEnabled == true}">
+                        <h2 class="payment-section-title"><span class="step">1</span> Paga ahora en línea</h2>
+                        <p class="payment-section-sub">Asegura tu horario al instante con tarjeta o saldo de Mercado Pago.</p>
+                        <div class="online-pay">
+                            <div class="online-pay-head">
+                                <div>
+                                    <strong>Mercado Pago</strong>
+                                    <p>Tu reserva se confirma automáticamente al aprobarse el pago.</p>
+                                </div>
+                                <span class="pill-test"><i class="bi bi-cone-striped"></i> Modo prueba</span>
+                            </div>
+                            <button type="submit" formnovalidate
+                                    th:formaction="${holdConfirmation == true} ? @{/retenciones/pagar} : @{/cliente/reservas/pagar}"
+                                    class="btn-mercadopago">
+                                <i class="bi bi-credit-card-2-front"></i>
+                                <span th:text="'Pagar S/ ' + ${#numbers.formatDecimal(slot.precioTotal, 1, 2)} + ' con Mercado Pago'">Pagar con Mercado Pago</span>
+                            </button>
+                            <div class="online-pay-safe">
+                                <span><i class="bi bi-shield-lock-fill"></i>Pago seguro</span>
+                                <span><i class="bi bi-lightning-charge-fill"></i>Confirmación inmediata</span>
+                            </div>
+                        </div>
+                        <div class="pay-divider">o paga en el local</div>
+                    </th:block>
+
+                    <h2 id="paymentTitle" class="payment-section-title">
+                        <span class="step" th:text="${mercadoPagoTestEnabled == true} ? '2' : '1'">1</span>
+                        Paga al llegar a la cancha
+                    </h2>
+                    <p class="payment-section-sub">Elige cómo pagarás en el local. Tu horario queda reservado ahora.</p>
+
+                    <fieldset class="pay-options">
+                        <legend class="visually-hidden">Método de pago</legend>
+                        <label class="pay-option" th:each="mp, st : ${metodosPago}">
+                            <input type="radio" name="metodoPago" required th:value="${mp}"
+                                   th:checked="${alquilerRequest.metodoPago != null} ? ${alquilerRequest.metodoPago == mp} : ${st.first}">
+                            <span class="pay-option-body">
+                                <span th:class="'pay-option-icon pay-option-icon--' + ${mp.name()}">
+                                    <i th:class="'bi ' + (${mp.name() == 'EFECTIVO'} ? 'bi-cash-coin'
+                                                  : (${mp.name() == 'YAPE'} ? 'bi-phone-fill'
+                                                  : (${mp.name() == 'PLIN'} ? 'bi-phone-vibrate-fill'
+                                                  : (${mp.name() == 'TRANSFERENCIA'} ? 'bi-bank2' : 'bi-credit-card-fill'))))"></i>
+                                </span>
+                                <span class="pay-option-text">
+                                    <strong th:text="${mp.name() == 'EFECTIVO'} ? 'Efectivo'
+                                                  : (${mp.name() == 'YAPE'} ? 'Yape'
+                                                  : (${mp.name() == 'PLIN'} ? 'Plin'
+                                                  : (${mp.name() == 'TRANSFERENCIA'} ? 'Transferencia' : 'Tarjeta')))"></strong>
+                                    <small th:text="${mp.name() == 'EFECTIVO'} ? 'En caja'
+                                                 : (${mp.name() == 'YAPE' or mp.name() == 'PLIN'} ? 'QR en el local'
+                                                 : (${mp.name() == 'TRANSFERENCIA'} ? 'Cuenta bancaria' : 'POS en el local'))"></small>
+                                </span>
+                                <i class="bi bi-check-circle-fill pay-option-check"></i>
+                            </span>
+                        </label>
+                    </fieldset>
+
+                    <div class="pay-note">
+                        <i class="bi bi-info-circle-fill"></i>
+                        <span>Presenta tu reserva al llegar. Te recomendamos llegar 10 minutos antes de tu horario.</span>
+                    </div>
+
+                    <div class="checkout-actions">
+                        <button type="submit" th:attr="data-hold-confirm=${holdConfirmation == true} ? 'true' : null" class="btn btn-primary">
+                            <i class="bi bi-calendar-check me-2"></i> Confirmar reserva
+                        </button>
+                        <a th:href="@{/canchas/{id}(id=${cancha.id})}" class="btn btn-outline-secondary btn-link-back">
+                            <i class="bi bi-arrow-left me-2"></i> Volver a horarios
+                        </a>
+                    </div>
+                </section>
+            </div>
+        </form>
     </main>
 
     <!-- Footer -->
     <div th:replace="~{fragments/layout :: footer}"></div>
-    
+
     <!-- Scripts -->
     <script th:replace="~{fragments/layout :: navbar-js}"></script>
 
 </body>
 </html>
-
