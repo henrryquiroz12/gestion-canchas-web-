@@ -74,7 +74,8 @@
                 <div class="card-image">
                     <div class="cancha-badge" th:classappend="'badge-' + ${#strings.toLowerCase(cancha.tipo)}" th:text="${cancha.tipo}">NORMAL</div>
                     <img th:if="${cancha.imagenUrl != null and !#strings.isEmpty(cancha.imagenUrl)}" 
-                         th:src="@{${cancha.imagenUrl}}" 
+                         th:src="@{${cancha.imagenUrl}}"
+                         loading="lazy" decoding="async"
                          th:alt="'Cancha ' + ${cancha.nombre} + ' de Fredy Queen Soccer'"
                          onerror="this.style.display='none'; var ph = this.nextElementSibling; if(ph) ph.style.display='flex';">
                     <div th:style="${cancha.imagenUrl != null and !#strings.isEmpty(cancha.imagenUrl)} ? 'display: none;' : ''" class="img-placeholder">
