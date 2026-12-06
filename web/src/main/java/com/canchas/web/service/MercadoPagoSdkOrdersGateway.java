@@ -35,8 +35,7 @@ public class MercadoPagoSdkOrdersGateway implements MercadoPagoOrdersGateway {
     @Override public CreatedOrder create(CreateOrder request) {
         try {
             String base = request.publicBaseUrl().replaceAll("/$", "");
-            Duration remaining = Duration.between(java.time.LocalDateTime.now(ZoneId.of("America/Lima")), request.expiresAt());
-            if (remaining.isNegative() || remaining.isZero()) throw new IllegalStateException("Order expired before creation.");
+            Duration remaining = expirationDuration(java.time.LocalDateTime.now(ZoneId.of("America/Lima")), request.expiresAt());
             String json = """
                     {"type":"online","processing_mode":"manual","capture_mode":"automatic_async",
                      "total_amount":"%s","currency":"PEN","external_reference":"%s",
@@ -85,6 +84,13 @@ public class MercadoPagoSdkOrdersGateway implements MercadoPagoOrdersGateway {
             log.log(Level.WARNING, "No fue posible consultar la orden de Mercado Pago.");
             throw new IllegalStateException("No fue posible verificar el estado del pago.");
         }
+    }
+
+    /** Mercado Pago only accepts whole-second ISO 8601 durations (PT19M59S, not PT19M59.97S). */
+    static Duration expirationDuration(java.time.LocalDateTime now, java.time.LocalDateTime expiresAt) {
+        Duration remaining = Duration.between(now, expiresAt).withNanos(0);
+        if (remaining.isNegative() || remaining.isZero()) throw new IllegalStateException("Order expired before creation.");
+        return remaining;
     }
 
     private static String escape(String value) {
