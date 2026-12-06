@@ -1,0 +1,486 @@
+/* ==========================================================================
+   Confirmar reserva / checkout — usa los tokens de global.css
+   ========================================================================== */
+.checkout-header {
+    padding: 2.5rem 0 1.75rem;
+    text-align: center;
+}
+
+.checkout-steps {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--fqs-green-soft);
+    color: var(--fqs-primary-dark);
+    border: 1px solid var(--fqs-green-tint);
+    border-radius: 999px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 0.9rem;
+}
+
+.checkout-title {
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    font-weight: 800;
+    color: var(--fqs-navy);
+    letter-spacing: -0.02em;
+    margin: 0 0 0.35rem;
+}
+
+.checkout-lead {
+    color: var(--fqs-text-muted);
+    margin: 0 auto;
+    max-width: 560px;
+}
+
+.checkout-main {
+    padding-bottom: 4rem;
+}
+
+.checkout-alerts {
+    max-width: 1040px;
+    margin: 0 auto 1rem;
+}
+
+.checkout-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+    gap: 1.5rem;
+    max-width: 1040px;
+    margin: 0 auto;
+    align-items: start;
+}
+
+.checkout-card {
+    background: var(--fqs-surface);
+    border: 1px solid var(--fqs-border);
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    overflow: hidden;
+}
+
+/* ---------- Resumen ---------- */
+.summary-card {
+    position: sticky;
+    top: 96px;
+}
+
+.summary-hero {
+    position: relative;
+    padding: 1.6rem 1.6rem 1.4rem;
+    color: #fff;
+    background:
+        radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.35), transparent 55%),
+        linear-gradient(120deg, var(--fqs-green-deeper) 0%, #0A2E2A 55%, var(--fqs-navy) 100%);
+}
+
+.summary-hero::after {
+    /* líneas de cancha */
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12)) center / 1px 100% no-repeat;
+    pointer-events: none;
+}
+
+.summary-kicker {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fqs-green-tint);
+    opacity: 0.9;
+}
+
+.summary-court {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.35rem;
+}
+
+.summary-court h2 {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #fff;
+}
+
+.summary-type {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    border-radius: 999px;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.summary-body {
+    padding: 1.4rem 1.6rem 1.6rem;
+}
+
+.summary-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.summary-fact {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+    background: var(--fqs-surface-soft);
+    border-radius: 12px;
+    padding: 0.75rem 0.85rem;
+}
+
+.summary-fact i {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    border-radius: 10px;
+    background: var(--fqs-green-soft);
+    color: var(--fqs-primary-hover);
+    font-size: 1.05rem;
+}
+
+.summary-fact small {
+    display: block;
+    color: var(--fqs-text-muted);
+    font-size: 0.75rem;
+}
+
+.summary-fact strong {
+    color: var(--fqs-navy);
+    font-size: 0.98rem;
+}
+
+.price-lines {
+    display: grid;
+    gap: 0.6rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--fqs-border-strong);
+}
+
+.price-line {
+    display: flex;
+    justify-content: space-between;
+    color: var(--fqs-text-soft);
+}
+
+.price-line i {
+    color: var(--fqs-warning);
+    margin-right: 0.35rem;
+}
+
+.price-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.1rem;
+    padding: 1rem 1.1rem;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--fqs-green-soft), #F0FDF9);
+    border: 1px solid var(--fqs-green-tint);
+}
+
+.price-total span {
+    font-weight: 700;
+    color: var(--fqs-green-dark);
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+}
+
+.price-total strong {
+    font-size: 1.9rem;
+    font-weight: 800;
+    color: var(--fqs-primary-hover);
+    line-height: 1;
+}
+
+/* ---------- Pago ---------- */
+.payment-card {
+    padding: 1.6rem;
+}
+
+.payment-section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 0.35rem;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--fqs-navy);
+}
+
+.payment-section-title .step {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--fqs-primary-hover);
+    color: #fff;
+    font-size: 0.85rem;
+}
+
+.payment-section-sub {
+    margin: 0 0 1.1rem;
+    color: var(--fqs-text-muted);
+    font-size: 0.92rem;
+}
+
+/* Bloque Mercado Pago */
+.online-pay {
+    position: relative;
+    border-radius: 16px;
+    padding: 1.2rem;
+    margin-bottom: 1.4rem;
+    background: linear-gradient(135deg, #F0F9FF 0%, #ECFDF5 100%);
+    border: 1px solid #BAE6FD;
+}
+
+.online-pay-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.online-pay-head strong {
+    color: var(--fqs-navy);
+    font-size: 1rem;
+}
+
+.online-pay-head p {
+    margin: 0.15rem 0 0;
+    color: var(--fqs-text-muted);
+    font-size: 0.85rem;
+}
+
+.pill-test {
+    background: var(--fqs-warning-soft);
+    color: var(--fqs-warning-hover, #B45309);
+    border: 1px solid #FCD34D;
+    border-radius: 999px;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.btn-mercadopago {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    width: 100%;
+    min-height: 50px;
+    border: 0;
+    border-radius: 12px;
+    background: #009EE3;
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.02rem;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0, 158, 227, 0.3);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.btn-mercadopago:hover {
+    background: #0089C7;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(0, 158, 227, 0.35);
+}
+
+.online-pay-safe {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 0.7rem;
+    color: var(--fqs-text-muted);
+    font-size: 0.8rem;
+}
+
+.online-pay-safe i {
+    color: var(--fqs-primary-hover);
+    margin-right: 0.25rem;
+}
+
+.pay-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 1.2rem;
+    color: var(--fqs-text-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.pay-divider::before,
+.pay-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--fqs-border);
+}
+
+/* Tarjetas de método de pago */
+.pay-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 0.75rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    border: 0;
+}
+
+.pay-option {
+    position: relative;
+    cursor: pointer;
+}
+
+.pay-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.pay-option-body {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    height: 100%;
+    padding: 0.85rem 0.9rem;
+    border: 1.5px solid var(--fqs-border);
+    border-radius: 14px;
+    background: var(--fqs-surface);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, background 0.15s ease;
+}
+
+.pay-option:hover .pay-option-body {
+    border-color: var(--fqs-primary);
+    transform: translateY(-1px);
+}
+
+.pay-option-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    border-radius: 12px;
+    font-size: 1.2rem;
+    color: #fff;
+}
+
+.pay-option-icon--EFECTIVO { background: linear-gradient(135deg, #10B981, #047857); }
+.pay-option-icon--YAPE { background: linear-gradient(135deg, #8B5CF6, #6D28D9); }
+.pay-option-icon--PLIN { background: linear-gradient(135deg, #22D3EE, #0891B2); }
+.pay-option-icon--TRANSFERENCIA { background: linear-gradient(135deg, #3B82F6, #1D4ED8); }
+.pay-option-icon--TARJETA { background: linear-gradient(135deg, #F59E0B, #D97706); }
+
+.pay-option-text strong {
+    display: block;
+    color: var(--fqs-navy);
+    font-size: 0.95rem;
+}
+
+.pay-option-text small {
+    color: var(--fqs-text-muted);
+    font-size: 0.76rem;
+}
+
+.pay-option-check {
+    margin-left: auto;
+    color: var(--fqs-primary-hover);
+    font-size: 1.15rem;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.pay-option input:checked + .pay-option-body {
+    border-color: var(--fqs-primary-hover);
+    background: var(--fqs-green-soft);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+}
+
+.pay-option input:checked + .pay-option-body .pay-option-check {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.pay-option input:focus-visible + .pay-option-body {
+    outline: 3px solid rgba(16, 185, 129, 0.45);
+    outline-offset: 2px;
+}
+
+.pay-note {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    padding: 0.8rem 0.95rem;
+    border-radius: 12px;
+    background: var(--fqs-info-soft);
+    color: var(--fqs-info);
+    font-size: 0.88rem;
+    margin-bottom: 1.3rem;
+}
+
+.checkout-actions {
+    display: grid;
+    gap: 0.7rem;
+}
+
+.checkout-actions .btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 50px;
+    font-weight: 700;
+    font-size: 1.02rem;
+    border-radius: 12px;
+}
+
+.checkout-actions .btn-link-back {
+    min-height: 42px;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+@media (max-width: 860px) {
+    .checkout-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .summary-card {
+        position: static;
+    }
+}
+
+@media (max-width: 420px) {
+    .summary-facts {
+        grid-template-columns: 1fr;
+    }
+
+    .payment-card,
+    .summary-body {
+        padding: 1.2rem;
+    }
+}
