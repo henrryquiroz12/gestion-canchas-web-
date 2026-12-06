@@ -57,7 +57,8 @@ public class PasswordResetTokenService {
         token.setExpiresAt(now.plus(lifetime));
         tokenRepository.save(token);
 
-        return Optional.of(new IssuedToken(user.getEmail(), user.getFullName(), rawToken, tokenHash));
+        // gmail.com, hotmail.com y utp.edu.pe no distinguen mayúsculas; Resend sí compara el texto exacto.
+        return Optional.of(new IssuedToken(normalizeEmail(user.getEmail()), user.getFullName(), rawToken, tokenHash));
     }
 
     @Transactional(readOnly = true)

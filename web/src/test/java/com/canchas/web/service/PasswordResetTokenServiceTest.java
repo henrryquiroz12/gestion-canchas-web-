@@ -57,6 +57,17 @@ class PasswordResetTokenServiceTest {
     }
 
     @Test
+    void sendsToLowercaseAddressEvenWhenStoredWithUppercase() {
+        User user = userWithEmail("U23254556@utp.edu.pe");
+        when(userRepository.findActiveClientByEmailIgnoreCase("u23254556@utp.edu.pe")).thenReturn(Optional.of(user));
+        when(tokenRepository.save(any(PasswordResetToken.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var issued = service.issueForEmail("U23254556@utp.edu.pe").orElseThrow();
+
+        assertEquals("u23254556@utp.edu.pe", issued.email());
+    }
+
+    @Test
     void acceptsValidToken() {
         when(tokenRepository.findByTokenHashAndUsedAtIsNullAndExpiresAtAfter(anyString(), any())).thenReturn(Optional.of(new PasswordResetToken()));
         assertTrue(service.isUsable("A".repeat(43)));
