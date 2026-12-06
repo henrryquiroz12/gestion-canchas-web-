@@ -183,7 +183,7 @@ public class UserServiceImpl implements UserService {
         if (!user.getUsername().equals(dto.getUsername()) && userRepository.existsByUsername(dto.getUsername())) {
             throw new DuplicateDataException("username", "El nombre de usuario '" + dto.getUsername() + "' ya está en uso");
         }
-        if (!user.getEmail().equals(dto.getEmail()) && userRepository.existsByEmail(dto.getEmail())) {
+        if (!user.getEmail().equalsIgnoreCase(dto.getEmail()) && userRepository.existsByEmail(dto.getEmail())) {
             throw new DuplicateDataException("email", "El correo '" + dto.getEmail() + "' ya está registrado");
         }
         if (dto.getDni() != null && !dto.getDni().isBlank()) {
@@ -227,7 +227,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public User updateProfile(Long id, ClientProfileDTO dto) {
         User user = findById(id);
-        if (!user.getEmail().equals(dto.getEmail()) && userRepository.existsByEmail(dto.getEmail())) {
+        if (!user.getEmail().equalsIgnoreCase(dto.getEmail()) && userRepository.existsByEmail(dto.getEmail())) {
             throw new DuplicateDataException("email", "El correo '" + dto.getEmail() + "' ya está registrado");
         }
         if (dto.getPhoneNumber() == null || !dto.getPhoneNumber().matches("^9[0-9]{8}$")) {

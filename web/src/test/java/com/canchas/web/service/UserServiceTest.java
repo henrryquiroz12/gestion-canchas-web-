@@ -20,6 +20,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -216,6 +217,29 @@ public class UserServiceTest {
         assertNotNull(updated);
         assertEquals(PeruDepartment.LA_LIBERTAD, updated.getDepartment());
         assertEquals("Chepén", updated.getProvince());
+    }
+
+    @Test
+    public void testUpdateProfile_ChangingOnlyEmailCase_IsNotDuplicate() {
+        User client = new User();
+        client.setId(5L);
+        client.setEmail("U23254556@utp.edu.pe");
+        client.setDepartment(PeruDepartment.LA_LIBERTAD);
+        client.setProvince("Trujillo");
+
+        when(userRepository.findById(5L)).thenReturn(Optional.of(client));
+        when(userRepository.save(any(User.class))).thenAnswer(i -> i.getArgument(0));
+
+        ClientProfileDTO dto = new ClientProfileDTO();
+        dto.setFullName("Juan Perez");
+        dto.setEmail("u23254556@utp.edu.pe");
+        dto.setPhoneNumber("912345678");
+        dto.setDepartment(PeruDepartment.LA_LIBERTAD);
+        dto.setProvince("Trujillo");
+
+        User updated = userService.updateProfile(5L, dto);
+        assertEquals("u23254556@utp.edu.pe", updated.getEmail());
+        verify(userRepository, never()).existsByEmail(anyString());
     }
 
     @Test
