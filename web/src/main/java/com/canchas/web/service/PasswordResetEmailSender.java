@@ -2,13 +2,7 @@ package com.canchas.web.service;
 
 import com.canchas.web.config.PasswordResetProperties;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.MailException;
-import org.springframework.mail.javamail.MimeMessageHelper;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.MimeMessage;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -16,11 +10,10 @@ import java.nio.charset.StandardCharsets;
 @Service
 @RequiredArgsConstructor
 public class PasswordResetEmailSender {
-    private final JavaMailSender mailSender;
-    private final PasswordResetProperties properties;
+    static final String SUBJECT = "Restablece tu contraseña - Fredy Queen Soccer";
 
-    @Value("${fqs.mail.from}")
-    private String from;
+    private final ResendEmailGateway emailGateway;
+    private final PasswordResetProperties properties;
 
     public void send(String recipient, String fullName, String rawToken) {
         String baseUrl = properties.getBaseUrl().replaceAll("/+$", "");
@@ -69,17 +62,7 @@ public class PasswordResetEmailSender {
                 </html>
                 """.formatted(escapedName, escapedLink, minutes, escapedLink, escapedLink);
 
-        try {
-            MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true, StandardCharsets.UTF_8.name());
-            helper.setFrom(from);
-            helper.setTo(recipient);
-            helper.setSubject("Restablece tu contraseña - Fredy Queen Soccer");
-            helper.setText(plainText, html);
-            mailSender.send(message);
-        } catch (MessagingException exception) {
-            throw new MailException("No fue posible preparar el correo de recuperación") { };
-        }
+        emailGateway.send(recipient, SUBJECT, plainText, html);
     }
 
     private String escapeHtml(String value) {
