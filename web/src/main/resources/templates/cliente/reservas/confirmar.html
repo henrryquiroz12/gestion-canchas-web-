@@ -93,8 +93,13 @@
                         <strong id="granTotal" style="font-size: 1.8rem; font-weight: 800; color: var(--fqs-primary-hover);" th:text="'S/ ' + ${#numbers.formatDecimal(slot.precioTotal, 1, 2)}"></strong>
                     </div>
                     
+                    <button th:if="${mercadoPagoTestEnabled == true}" type="submit"
+                            th:formaction="${holdConfirmation == true} ? @{/retenciones/pagar} : @{/cliente/reservas/pagar}"
+                            class="btn btn-outline" style="width: 100%; justify-content: center; min-height: 44px; font-weight: 700; margin-bottom: 0.75rem;">
+                        <i class="bi bi-credit-card-2-front me-2"></i> Pagar con Mercado Pago (prueba)
+                    </button>
                     <button type="submit" th:attr="data-hold-confirm=${holdConfirmation == true} ? 'true' : null" class="btn btn-primary" style="width: 100%; justify-content: center; min-height: 46px; font-size: 1.05rem; font-weight: 700; margin-bottom: 1rem;">
-                        Confirmar Reserva
+                        Confirmar Reserva y pagar presencialmente
                     </button>
                     <a th:href="@{/canchas/{id}(id=${cancha.id})}" class="btn btn-outline" style="width: 100%; justify-content: center; min-height: 44px; font-weight: 600;">
                         Volver a horarios

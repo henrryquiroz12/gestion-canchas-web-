@@ -11,11 +11,11 @@
             </div>
         </div>
 
-        <div th:if="${mensajeExito}" class="alert-toast alert-toast--success">
+        <div th:if="${mensajeExito}" class="alert-toast alert-toast--floating alert-toast--success" role="status" aria-live="polite">
             <i class="bi bi-check-circle"></i>
             <span th:text="${mensajeExito}"></span>
         </div>
-        <div th:if="${mensajeError}" class="alert-toast alert-toast--error">
+        <div th:if="${mensajeError}" class="alert-toast alert-toast--floating alert-toast--error" role="alert" aria-live="assertive">
             <i class="bi bi-exclamation-triangle"></i>
             <span th:text="${mensajeError}"></span>
         </div>

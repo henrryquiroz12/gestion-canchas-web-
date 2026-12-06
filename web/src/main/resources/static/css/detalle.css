@@ -1,4 +1,4 @@
-/* detalle.css - Detalle de Cancha Fredy Queen Soccer (Inspiración visual CanchasGO) */
+/* Página de detalle de cancha Fredy Queen Soccer */
 
 .detalle-main {
     width: min(calc(100% - 2 * clamp(16px, 3vw, 48px)), 1500px);

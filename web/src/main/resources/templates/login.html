@@ -49,6 +49,10 @@
                         <i class="bi bi-exclamation-circle-fill fqs-login-alert-icon" aria-hidden="true"></i>
                         <span th:text="${mensajeError}"></span>
                     </div>
+                    <div th:if="${param.passwordReset != null}" class="fqs-login-alert fqs-login-alert--success" role="status" aria-live="polite">
+                        <i class="bi bi-check-circle-fill fqs-login-alert-icon" aria-hidden="true"></i>
+                        <span>Tu contraseña se actualizó. Ya puedes iniciar sesión.</span>
+                    </div>
                     <div th:if="${param.registroExitoso != null or mensajeExito != null}" class="fqs-login-alert fqs-login-alert--success" role="status" aria-live="polite">
                         <i class="bi bi-check-circle-fill fqs-login-alert-icon" aria-hidden="true"></i>
                         <span th:text="${mensajeExito != null ? mensajeExito : '¡Registro exitoso! Ya puedes iniciar sesión con tu cuenta.'}">¡Registro exitoso! Ya puedes iniciar sesión con tu cuenta.</span>
@@ -89,6 +93,9 @@
                                         title="Mostrar contraseña">
                                     <i class="bi bi-eye" id="togglePasswordIcon" aria-hidden="true"></i>
                                 </button>
+                            </div>
+                            <div class="text-end mt-2">
+                                <a th:href="@{/recuperar-contrasena}" class="auth-footer-link">¿Olvidaste tu contraseña?</a>
                             </div>
                         </div>
 

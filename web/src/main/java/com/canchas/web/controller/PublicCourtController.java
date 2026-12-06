@@ -8,7 +8,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -20,12 +19,11 @@ import java.util.stream.Collectors;
 
 @Controller
 @RequiredArgsConstructor
-@RequestMapping("/canchas")
 public class PublicCourtController {
 
     private final CourtService courtService;
 
-    @GetMapping
+    @GetMapping("/canchas")
     public String listCourts(
             @RequestParam(required = false) String tipo,
             @RequestParam(required = false, defaultValue = "numero") String orden,
@@ -48,14 +46,14 @@ public class PublicCourtController {
         // 2. Ordenar
         switch (orden) {
             case "precioAsc":
-                courts.sort(Comparator.comparing(court -> court.getHourlyRate()));
+                courts.sort(Comparator.comparing(Court::getHourlyRate));
                 break;
             case "precioDesc":
-                courts.sort(Comparator.comparing((Court court) -> court.getHourlyRate()).reversed());
+                courts.sort(Comparator.comparing(Court::getHourlyRate).reversed());
                 break;
             case "numero":
             default:
-                courts.sort(Comparator.comparing(court -> court.getId()));
+                courts.sort(Comparator.comparing(Court::getId));
                 break;
         }
 
@@ -68,7 +66,7 @@ public class PublicCourtController {
         return "canchas/listado";
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/canchas/{id}")
     public String courtDetail(@PathVariable Long id, Model model) {
         Court court = courtService.findById(id);
 

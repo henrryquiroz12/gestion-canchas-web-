@@ -3,6 +3,7 @@ package com.canchas.web.controller.admin;
 import com.canchas.web.dto.DashboardStatsDTO;
 import com.canchas.web.dto.EffectiveOperatingHoursDTO;
 import com.canchas.web.model.Reservation;
+import com.canchas.web.model.User;
 import com.canchas.web.service.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;

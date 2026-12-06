@@ -2,6 +2,7 @@ package com.canchas.web.config;
 
 import com.canchas.web.security.CustomUserDetailsService;
 import com.canchas.web.security.ActiveRoleAccess;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -83,6 +84,8 @@ public class SecurityConfig {
                     "/registro/validar-dni",
                     "/retenciones", "/retenciones/**",
                     "/nosotros",
+                    "/terminos-y-condiciones",
+                    "/politica-de-privacidad",
                     "/torneos",
                     "/torneos/como-funciona",
                     "/canchas",
@@ -99,6 +102,8 @@ public class SecurityConfig {
                     "/error",
                     "/error/**"
                 ).permitAll()
+                .requestMatchers(HttpMethod.GET, "/recuperar-contrasena", "/restablecer-contrasena").permitAll()
+                .requestMatchers(HttpMethod.POST, "/recuperar-contrasena", "/restablecer-contrasena").permitAll()
                 .requestMatchers(HttpMethod.GET, "/torneos/{slug}").permitAll()
                 .requestMatchers("/torneos/{slug}/inscribirse").access((authentication, context) ->
                     new AuthorizationDecision(ActiveRoleAccess.canAccess(authentication.get(), context.getRequest(), "CLIENTE")))

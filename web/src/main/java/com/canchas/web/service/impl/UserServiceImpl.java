@@ -19,8 +19,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.core.TypedPropertyPath;
-import org.jspecify.annotations.NonNull;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -306,8 +304,7 @@ public class UserServiceImpl implements UserService {
     public Page<User> findClientsPaginated(int page, int size, String search) {
         int pageNumber = Math.max(0, page);
         int pageSize = size > 0 ? size : 15;
-        Pageable pageable = PageRequest.of(pageNumber, pageSize,
-                Sort.by(TypedPropertyPath.path((@NonNull User user) -> user.getId())).ascending());
+        Pageable pageable = PageRequest.of(pageNumber, pageSize, Sort.by("id").ascending());
 
         if (search != null && !search.trim().isBlank()) {
             return userRepository.searchClients(search.trim(), pageable);

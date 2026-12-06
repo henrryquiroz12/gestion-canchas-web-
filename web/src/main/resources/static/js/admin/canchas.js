@@ -7,6 +7,30 @@ document.addEventListener('DOMContentLoaded', () => {
     let courtModal = null;
     let disableModal = null;
 
+    // Los mensajes de edición sobreviven la recarga que realiza el formulario AJAX.
+    const savedNotice = sessionStorage.getItem('admin-canchas-notice');
+    if (savedNotice) {
+        sessionStorage.removeItem('admin-canchas-notice');
+        const notice = document.createElement('div');
+        notice.className = 'alert-toast alert-toast--floating alert-toast--success';
+        notice.setAttribute('role', 'status');
+        notice.setAttribute('aria-live', 'polite');
+        notice.innerHTML = '<i class="bi bi-check-circle" aria-hidden="true"></i>';
+        const message = document.createElement('span');
+        message.textContent = savedNotice;
+        notice.appendChild(message);
+        const topbar = document.querySelector('.dashboard-topbar');
+        (topbar || document.querySelector('.dashboard-main')).insertAdjacentElement('afterend', notice);
+    }
+
+    document.querySelectorAll('.alert-toast--floating').forEach(notice => {
+        requestAnimationFrame(() => notice.classList.add('alert-toast--show'));
+        window.setTimeout(() => {
+            notice.classList.remove('alert-toast--show');
+            window.setTimeout(() => notice.remove(), 300);
+        }, 4000);
+    });
+
     if (courtModalEl && typeof bootstrap !== 'undefined') {
         courtModal = new bootstrap.Modal(courtModalEl);
     }
@@ -15,7 +39,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (courtForm && typeof enviarFormularioAjax === 'function') {
-        enviarFormularioAjax(courtForm, 'Cancha actualizada correctamente.');
+        enviarFormularioAjax(courtForm, 'Cancha actualizada correctamente.', data => {
+            sessionStorage.setItem('admin-canchas-notice', data.mensaje || 'Cancha editada correctamente.');
+            window.location.reload();
+        });
     }
 
     // Modal Edit Price

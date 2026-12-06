@@ -1,6 +1,7 @@
 package com.canchas.web.controller;
 
 import com.canchas.web.exception.DuplicateDataException;
+import com.canchas.web.exception.ResourceNotFoundException;
 import com.canchas.web.model.Tournament;
 import com.canchas.web.model.TournamentRegistration;
 import com.canchas.web.model.TournamentRegistrationStatus;

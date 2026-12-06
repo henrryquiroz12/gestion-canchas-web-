@@ -48,6 +48,9 @@ public class UserRegistrationDTO {
     @NotNull(message = "Elige una opción")
     private Gender gender;
 
+    @AssertTrue(message = "Debes aceptar los Términos y Condiciones y la Política de Privacidad")
+    private boolean acceptedPolicies;
+
     @Size(max = 150, message = "La dirección no puede superar los 150 caracteres")
     private String address;
 

@@ -297,6 +297,15 @@
                                 <span id="confirmPasswordError" class="text-danger small mt-1 d-block" role="alert"></span>
                             </div>
 
+                            <div class="form-group mb-3">
+                                <label class="d-flex align-items-start gap-2" for="acceptedPolicies">
+                                    <input type="checkbox" th:field="*{acceptedPolicies}" id="acceptedPolicies" required aria-describedby="acceptedPoliciesError">
+                                    <span>He leído y acepto los <a th:href="@{/terminos-y-condiciones}" class="policy-modal-trigger" data-policy-title="Términos y Condiciones">Términos y Condiciones</a> y autorizo el tratamiento de mis datos conforme a la <a th:href="@{/politica-de-privacidad}" class="policy-modal-trigger" data-policy-title="Política de Privacidad">Política de Privacidad</a>.</span>
+                                </label>
+                                <div th:if="${#fields.hasErrors('acceptedPolicies')}" th:errors="*{acceptedPolicies}" class="invalid-feedback d-block" id="acceptedPoliciesBackendError"></div>
+                                <span id="acceptedPoliciesError" class="text-danger small mt-1 d-block" role="alert"></span>
+                            </div>
+
                             <div class="wizard-actions">
                                 <button type="button" class="btn-wizard-prev" id="btnPrev3">
                                     <i class="bi bi-arrow-left" aria-hidden="true"></i> Anterior
@@ -313,6 +322,19 @@
         </div>
     </main>
 
+    <dialog class="policy-dialog" id="policyDialog" aria-labelledby="policyDialogTitle">
+        <div class="policy-dialog__header">
+            <h2 id="policyDialogTitle">Política</h2>
+            <button type="button" class="policy-dialog__close" id="closePolicyDialog" aria-label="Cerrar ventana">&times;</button>
+        </div>
+        <div class="policy-dialog__content" id="policyDialogContent" aria-live="polite">
+            <p>Cargando política…</p>
+        </div>
+        <div class="policy-dialog__footer">
+            <button type="button" class="btn-wizard-next" id="closePolicyDialogFooter">Cerrar</button>
+        </div>
+    </dialog>
+
     <!-- Footer -->
     <div th:replace="~{fragments/layout :: footer}"></div>
 
@@ -325,6 +347,60 @@
         /*]]>*/
     </script>
     <script th:src="@{/js/registro-wizard.js}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const dialog = document.getElementById('policyDialog');
+            const title = document.getElementById('policyDialogTitle');
+            const content = document.getElementById('policyDialogContent');
+            const closeButtons = [document.getElementById('closePolicyDialog'), document.getElementById('closePolicyDialogFooter')];
+            if (!dialog || typeof dialog.showModal !== 'function') return;
+
+            async function loadPolicy(url, policyTitle) {
+                title.textContent = policyTitle;
+                content.innerHTML = '<p>Cargando política…</p>';
+                try {
+                    const response = await fetch(url, {headers: {'X-Requested-With': 'XMLHttpRequest'}});
+                    if (!response.ok) throw new Error('No se pudo cargar la política');
+                    const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+                    const policy = page.querySelector('.policy-card');
+                    if (!policy) throw new Error('No se encontró el contenido de la política');
+                    content.replaceChildren(policy.cloneNode(true));
+                } catch (error) {
+                    content.innerHTML = '<p>No se pudo cargar el contenido. <a href="' + url + '">Abrir la política en esta página</a>.</p>';
+                }
+            }
+
+            document.querySelectorAll('.policy-modal-trigger').forEach(function (link) {
+                link.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    dialog.showModal();
+                    loadPolicy(link.href, link.dataset.policyTitle);
+                });
+            });
+
+            content.addEventListener('click', function (event) {
+                const link = event.target.closest('a');
+                if (!link) return;
+                const url = new URL(link.href, window.location.href);
+                const policies = {
+                    '/terminos-y-condiciones': 'Términos y Condiciones',
+                    '/politica-de-privacidad': 'Política de Privacidad'
+                };
+                const policyPath = Object.keys(policies).find(function (path) { return url.pathname.endsWith(path); });
+                const policyTitle = policyPath ? policies[policyPath] : null;
+                if (!policyTitle) return;
+                event.preventDefault();
+                loadPolicy(url.href, policyTitle);
+            });
+
+            closeButtons.forEach(function (button) {
+                button.addEventListener('click', function () { dialog.close(); });
+            });
+            dialog.addEventListener('click', function (event) {
+                if (event.target === dialog) dialog.close();
+            });
+        });
+    </script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             // Password visibility toggles

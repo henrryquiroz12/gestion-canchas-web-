@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
 import java.time.*;
 import java.util.UUID;
-
+/** Retiene temporalmente un horario disponible para la sesión indicada. */
 @Service @RequiredArgsConstructor
 public class ReservationHoldService {
     private final ReservationHoldRepository holds;
@@ -25,7 +25,7 @@ public class ReservationHoldService {
         if (owner == null) throw new OperationNotAllowedException("No hay una retención asociada a esta sesión.");
         return holds.lockOwner(owner).orElseThrow(() -> new OperationNotAllowedException("No hay una retención asociada a esta sesión."));
     }
-
+    /** Confirma la retención y crea la reserva correspondiente. */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public ReservationHoldView start(String owner, Long courtId, LocalDate date, LocalTime time) {
         holds.initializeOwner(owner);
@@ -74,7 +74,7 @@ public class ReservationHoldService {
         if (!hold.isActive(now())) throw new OperationNotAllowedException("El plazo de la retención terminó. Vuelve a consultar disponibilidad.");
         return rules.validate(court, hold.getDate(), hold.getStartTime(), owner);
     }
-
+    /** Cancela la retención activa asociada a la sesión. */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Reservation confirm(String owner, String token, Long clientId, Reservation.PaymentMethod payment) {
         ReservationHold hold = locked(owner);

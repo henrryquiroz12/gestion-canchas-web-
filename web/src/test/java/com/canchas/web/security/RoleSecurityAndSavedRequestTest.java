@@ -135,6 +135,7 @@ class RoleSecurityAndSavedRequestTest {
                 .param("department", "LA_LIBERTAD")
                 .param("province", "Trujillo")
                 .param("gender", "MALE")
+                .param("acceptedPolicies", "true")
                 .param("address", "Av. Principal 123")
                 .with(csrf()))
                 .andReturn();

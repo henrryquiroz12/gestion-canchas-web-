@@ -25,6 +25,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 
+/** Crea una reserva validando al cliente, el horario y el precio aplicable. */
+
 @Service("reservationService")
 @RequiredArgsConstructor
 public class ReservationServiceImpl implements ReservationService {
@@ -53,6 +55,7 @@ public class ReservationServiceImpl implements ReservationService {
         return matches.stream().map(com.canchas.web.dto.ReservationSearchResultDTO::from).toList();
     }
 
+/** Calcula las estadísticas de reservas e ingresos para el panel administrativo. */
     @Override
     @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public Reservation create(ReservationRequestDTO dto, Long clientIdIfAdmin) {
@@ -84,7 +87,7 @@ public class ReservationServiceImpl implements ReservationService {
 
         return reservationRepository.save(reservation);
     }
-
+    /** Actualiza el estado de una reserva respetando las transiciones permitidas. */
     @Override
     @Transactional
     public Reservation changeStatus(Long id, Reservation.ReservationStatus newStatus) {
@@ -135,7 +138,7 @@ public class ReservationServiceImpl implements ReservationService {
         int pageSize = size > 0 ? size : 15;
         return reservationRepository.findAllPaginated(PageRequest.of(pageNumber, pageSize));
     }
-
+    /** Valida los datos y registra una nueva cuenta de cliente. */
     @Override
     public DashboardStatsDTO getDashboardStats() {
         DashboardStatsDTO stats = new DashboardStatsDTO();

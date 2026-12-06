@@ -1,4 +1,4 @@
-/* public.css - Estilos inspirados en estética deportiva CanchasGO para Fredy Queen Soccer */
+/* public.css - Estilos  para Fredy Queen Soccer */
 
 .container-fqs {
     width: min(calc(100% - 2 * clamp(16px, 3vw, 56px)), var(--fqs-container-wide, 1680px));
@@ -8,7 +8,7 @@
 }
 
 /* ========================================================
-   1. HERO SECTION (INSPIRADO EN CANCHASGO)
+   1. SECCIÓN PRINCIPAL
    ======================================================== */
 .hero-fqs,
 .hero-futbol {

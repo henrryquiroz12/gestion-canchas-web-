@@ -4,6 +4,7 @@ import com.canchas.web.dto.ReservationRequestDTO;
 import com.canchas.web.model.Reservation;
 import com.canchas.web.security.VisitorHoldSession;
 import com.canchas.web.service.*;
+import com.canchas.web.config.MercadoPagoProperties;
 import jakarta.servlet.http.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.*;
@@ -22,6 +23,8 @@ public class ReservationHoldController {
     private final ReservationHoldService holds;
     private final CourtService courts;
     private final UserService users;
+    private final MercadoPagoPaymentService payments;
+    private final MercadoPagoProperties mercadoPagoProperties;
 
     private boolean loggedIn(Authentication auth) {
         return auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken);
@@ -84,6 +87,7 @@ public class ReservationHoldController {
             model.addAttribute("metodosPago", Reservation.PaymentMethod.values());
             model.addAttribute("paymentMethods", Reservation.PaymentMethod.values());
             model.addAttribute("holdConfirmation", true);
+            model.addAttribute("mercadoPagoTestEnabled", mercadoPagoProperties.isTestMode());
             return "cliente/reservas/confirmar";
         } catch (RuntimeException ex) {
             model.addAttribute("holdError", ex.getMessage());
@@ -100,6 +104,20 @@ public class ReservationHoldController {
             var saved = holds.confirm(VisitorHoldSession.existingOwner(session), token, client.getId(), metodoPago);
             session.removeAttribute(VisitorHoldSession.FLOW);
             return "redirect:/cliente/reservas/" + saved.getId() + "?creada=true";
+        } catch (RuntimeException ex) {
+            flash.addFlashAttribute("error", ex.getMessage());
+            return "redirect:/retenciones/continuar";
+        }
+    }
+
+    @PostMapping("/pagar") @PreAuthorize("hasRole('CLIENTE')")
+    public String pay(@RequestParam String token, Authentication auth, HttpServletRequest request, RedirectAttributes flash) {
+        HttpSession session = request.getSession(false);
+        try {
+            var client = users.findByUsername(auth.getName());
+            Reservation reservation = holds.confirm(VisitorHoldSession.existingOwner(session), token, client.getId(), Reservation.PaymentMethod.TARJETA);
+            session.removeAttribute(VisitorHoldSession.FLOW);
+            return "redirect:" + payments.start(reservation.getId(), client.getId());
         } catch (RuntimeException ex) {
             flash.addFlashAttribute("error", ex.getMessage());
             return "redirect:/retenciones/continuar";

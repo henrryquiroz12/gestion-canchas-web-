@@ -51,6 +51,22 @@
                     </div>
                 </div>
 
+                <div th:if="${estadoPago != null}" style="background: var(--fqs-background, #F8FAFC); border: 1px solid var(--fqs-border); padding: 1rem 1.25rem; border-radius: 10px; margin-bottom: 1.5rem; color: var(--fqs-text);">
+                    <strong>Estado del pago en línea: </strong>
+                    <span th:if="${estadoPago.name() == 'PENDING'}">Pendiente de confirmación</span>
+                    <span th:if="${estadoPago.name() == 'PAID'}">Pagado</span>
+                    <span th:if="${estadoPago.name() == 'REJECTED'}">Rechazado. Puedes volver a intentarlo mientras la reserva esté vigente.</span>
+                    <span th:if="${estadoPago.name() == 'EXPIRED'}">El plazo para pagar venció y el horario fue liberado.</span>
+                    <span th:if="${estadoPago.name() == 'PAID_REVIEW'}">Pago recibido después del vencimiento. El equipo debe revisar la disponibilidad y coordinar contigo.</span>
+                </div>
+
+                <form th:if="${mercadoPagoTestEnabled == true and estadoPago != null and (estadoPago.name() == 'PENDING' or estadoPago.name() == 'REJECTED') and alquiler.estado.name() == 'PENDIENTE'}"
+                      th:action="@{/cliente/reservas/{id}/pagar(id=${alquiler.id})}" method="post" style="margin-bottom: 1.5rem;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                        <i class="bi bi-credit-card-2-front me-2"></i> Continuar pago en Mercado Pago (prueba)
+                    </button>
+                </form>
+
                 <div style="background: var(--fqs-background, #F8FAFC); border: 1px solid var(--fqs-border); padding: 1.5rem; border-radius: 10px; margin-bottom: 2rem;">
                     <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--fqs-navy); margin-top: 0; margin-bottom: 1rem; border-bottom: 1px solid var(--fqs-border); padding-bottom: 0.5rem;">Desglose de montos</h3>
                     

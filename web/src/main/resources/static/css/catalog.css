@@ -1,4 +1,4 @@
-/* catalog.css - Catálogo de Canchas Fredy Queen Soccer (Inspiración visual CanchasGO) */
+/* Catálogo de canchas Fredy Queen Soccer */
 
 .catalog-page {
     background-color: var(--fqs-background, #F8FAFC);
@@ -71,6 +71,9 @@
 
 .filters {
     display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
     gap: 0.5rem;
 }
 
@@ -84,6 +87,25 @@
     border: 1px solid var(--fqs-border, #E2E8F0);
     text-decoration: none;
     transition: all 0.2s ease;
+}
+
+@media (max-width: 575px) {
+    .filter-btn {
+        padding-inline: 0.9rem;
+    }
+}
+
+.reservations-results {
+    background: #FFFFFF;
+    border: 1px solid var(--fqs-border);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+}
+
+.reservations-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    border-radius: 11px 11px 0 0;
 }
 
 .filter-btn:hover {
@@ -179,7 +201,7 @@
     }
 }
 
-/* Card de Cancha estilo CanchasGO */
+/* Catálogo de canchas Fredy Queen Soccer */
 .cancha-card {
     background-color: #FFFFFF;
     border-radius: 14px;

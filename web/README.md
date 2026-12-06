@@ -82,12 +82,10 @@ AP2/
 Copia y descomprime el archivo ZIP del proyecto en la carpeta de tu preferencia (ejemplo: `D:\proyectos\AP2`).
 
 ### Paso 2: Importar la Base de Datos MySQL
-El archivo `database/canchas_web.sql` es la **fuente de verdad para instalar el esquema completo y los datos iniciales**. Crea la estructura con charset `utf8mb4`, las 10 canchas con grass sintético, la configuración inicial del negocio y los torneos oficiales.
+El archivo `database/canchas_web.sql` es la **única fuente de verdad** de la base de datos. Crea la estructura completa con charset `utf8mb4`, las 10 canchas con grass sintético, la configuración inicial del negocio y los torneos oficiales.
 
 > [!WARNING]
 > El script `database/canchas_web.sql` inicia con la instrucción `DROP DATABASE IF EXISTS canchas_web;`. Al ejecutarlo, se eliminarán y recrearán todas las tablas y datos de dicha base de datos.
-
-Para el arranque local, Hibernate crea las tablas de las entidades que falten sin eliminar las existentes. La base de datos indicada en `FQS_DB_NAME` debe existir. Esta creación no carga los datos de demostración; importa el script anterior solo si también necesitas ese catálogo inicial y después de respaldar cualquier dato existente. En producción, configura `FQS_JPA_DDL_AUTO=validate` y administra los cambios de esquema mediante migraciones.
 
 Puedes importarlo de dos maneras:
 
@@ -112,6 +110,22 @@ mysql -u root -p < database/canchas_web.sql
 
 > [!IMPORTANT]
 > `FQS_DB_PASSWORD` sigue siendo obligatoria para conectar con MySQL. NO asumir que `admin123` es la contraseña de MySQL.
+
+#### Mercado Pago Checkout Pro Orders (solo pruebas)
+
+Configura estas variables para habilitar el botón de pago de prueba. Sin `FQS_MP_MODE=test`, la aplicación no inicia pagos en línea. No se valida el prefijo de la credencial.
+
+```powershell
+$env:FQS_MP_MODE="test"
+$env:FQS_MP_ACCESS_TOKEN="CREDENCIAL_DE_PRUEBA"
+$env:FQS_PUBLIC_BASE_URL="https://tu-dominio-publico"
+# Opcional: el tiempo vence junto con la reserva (por defecto 20 minutos)
+$env:FQS_MP_PENDING_MINUTES="20"
+```
+
+`FQS_PUBLIC_BASE_URL` debe ser una URL pública accesible por el navegador al volver desde Mercado Pago; para desarrollo local usa un túnel HTTPS. Los pagos presenciales continúan disponibles. Las reservas pendientes de pago se cancelan al vencer y liberan el horario; si el pago aprobado llega tarde, la disponibilidad se valida de nuevo y, si el horario ya fue tomado, se conserva como pago recibido pendiente de revisión manual.
+
+La referencia oficial de [Consultar order](https://www.mercadopago.com.pe/developers/es/reference/online-payments/checkout-pro/get-order/get) no documenta `live_mode` en la respuesta. El adaptador rechaza `live_mode=true` si el campo llega presente, pero acepta su ausencia para permitir la verificación normal; por ello, el control de modo en vivo es **parcial** y se apoya principalmente en el bloqueo local `FQS_MP_MODE=test` y en configurar credenciales de prueba.
 
 #### En PowerShell:
 ```powershell

@@ -1,6 +1,7 @@
 package com.canchas.web.controller.admin;
 
 import com.canchas.web.model.Court;
+import com.canchas.web.model.Reservation;
 import com.canchas.web.repository.CourtRepository;
 import com.canchas.web.repository.ReservationRepository;
 import com.canchas.web.service.CourtService;
@@ -15,6 +16,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.math.BigDecimal;
 import java.time.*;
+import java.util.Collections;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;

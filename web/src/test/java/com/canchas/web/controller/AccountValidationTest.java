@@ -32,7 +32,7 @@ class AccountValidationTest {
                 .param("phoneNumber", "912345678").param("department", "LIMA")
                 .param("province", "Lima").param("email", "maria@GMAIL.COM")
                 .param("username", "maria").param("password", "abcdef")
-                .param("confirmPassword", "abcdef");
+                .param("confirmPassword", "abcdef").param("acceptedPolicies", "true");
     }
 
     @Test

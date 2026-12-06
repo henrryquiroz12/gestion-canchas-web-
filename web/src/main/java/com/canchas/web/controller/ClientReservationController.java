@@ -10,9 +10,12 @@ import com.canchas.web.service.AvailabilityService;
 import com.canchas.web.service.CourtService;
 import com.canchas.web.service.ReservationService;
 import com.canchas.web.service.UserService;
+import com.canchas.web.service.MercadoPagoPaymentService;
+import com.canchas.web.config.MercadoPagoProperties;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -35,6 +38,10 @@ public class ClientReservationController {
     private final AvailabilityService availabilityService;
     private final UserService userService;
     private final ReservationService reservationService;
+    @Autowired(required = false)
+    private MercadoPagoPaymentService mercadoPagoPaymentService;
+    @Autowired(required = false)
+    private MercadoPagoProperties mercadoPagoProperties;
 
     @GetMapping("/nueva")
     public String showConfirmationForm(
@@ -75,8 +82,46 @@ public class ClientReservationController {
         model.addAttribute("metodosPago", Reservation.PaymentMethod.values());
         model.addAttribute("paymentMethods", Reservation.PaymentMethod.values());
         model.addAttribute("activeSection", "nuevaReserva");
+        model.addAttribute("mercadoPagoTestEnabled", mercadoPagoProperties != null && mercadoPagoProperties.isTestMode());
 
         return "cliente/reservas/confirmar";
+    }
+
+    @PostMapping("/pagar")
+    public String startOnlinePayment(@Valid @ModelAttribute("alquilerRequest") ReservationRequestDTO requestDTO,
+                                     BindingResult result, Authentication authentication, RedirectAttributes flash) {
+        if (result.hasErrors()) {
+            flash.addFlashAttribute("error", "Verifica los datos enviados.");
+            return "redirect:/canchas/" + requestDTO.getCourtId();
+        }
+        User client = userService.findByUsername(authentication.getName());
+        if (mercadoPagoPaymentService == null) {
+            flash.addFlashAttribute("error", "El pago en línea no está disponible.");
+            return "redirect:/cliente/reservas";
+        }
+        requestDTO.setClientId(client.getId());
+        requestDTO.setPaymentMethod(Reservation.PaymentMethod.TARJETA);
+        try {
+            Reservation reservation = reservationService.create(requestDTO, null);
+            return "redirect:" + mercadoPagoPaymentService.start(reservation.getId(), client.getId());
+        } catch (RuntimeException ex) {
+            flash.addFlashAttribute("error", ex.getMessage());
+            return "redirect:/cliente/reservas/nueva?canchaId=" + requestDTO.getCourtId() + "&fecha=" +
+                    requestDTO.getReservationDate() + "&horaInicio=" + requestDTO.getStartTime();
+        }
+    }
+
+    @GetMapping("/{id}/pago/retorno")
+    public String paymentReturn(@PathVariable Long id, Authentication authentication, RedirectAttributes flash) {
+        User client = userService.findByUsername(authentication.getName());
+        try {
+            if (mercadoPagoPaymentService == null) throw new IllegalStateException("Payment verification unavailable");
+            mercadoPagoPaymentService.verifyReturn(id, client.getId());
+            flash.addFlashAttribute("exito", "Consultamos el estado actualizado de tu pago.");
+        } catch (RuntimeException ex) {
+            flash.addFlashAttribute("error", "No pudimos verificar el pago en este momento. Revisa el detalle más tarde.");
+        }
+        return "redirect:/cliente/reservas/" + id;
     }
 
     @PostMapping
@@ -120,6 +165,8 @@ public class ClientReservationController {
 
         model.addAttribute("alquiler", reservation);
         model.addAttribute("reservation", reservation);
+        model.addAttribute("estadoPago", mercadoPagoPaymentService == null ? null : mercadoPagoPaymentService.status(id));
+        model.addAttribute("mercadoPagoTestEnabled", mercadoPagoProperties != null && mercadoPagoProperties.isTestMode());
 
         LocalDateTime reservationStart = LocalDateTime.of(reservation.getReservationDate(), reservation.getStartTime());
         LocalDateTime now = LocalDateTime.now(ZoneId.of("America/Lima"));
@@ -131,6 +178,21 @@ public class ClientReservationController {
         model.addAttribute("activeSection", "reservas");
 
         return "cliente/reservas/detalle";
+    }
+
+    @PostMapping("/{id}/pagar")
+    public String resumeOnlinePayment(@PathVariable Long id, Authentication authentication, RedirectAttributes flash) {
+        if (mercadoPagoPaymentService == null) {
+            flash.addFlashAttribute("error", "El pago en línea no está disponible.");
+            return "redirect:/cliente/reservas/" + id;
+        }
+        User client = userService.findByUsername(authentication.getName());
+        try {
+            return "redirect:" + mercadoPagoPaymentService.start(id, client.getId());
+        } catch (RuntimeException ex) {
+            flash.addFlashAttribute("error", ex.getMessage());
+            return "redirect:/cliente/reservas/" + id;
+        }
     }
 
     @GetMapping

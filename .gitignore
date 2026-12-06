@@ -1,10 +1,26 @@
-.vscode/
-logs/
-output/
-tmp/
-target/
+# Build output and local runtime data
+**/target/
+**/build/
+**/logs/
+/output/
+/tmp/
 *.log
 payload.b64
 database/Seed*.java
 database/Seed*.ps1
 database/seed-*.log
+
+# Local editor settings
+/.vscode/
+**/.vscode/
+/.github/modernize/
+
+# Local or generated payloads
+**/payload.b64
+*.log.*
+*.gz
+
+# Local environment files
+.env
+.env.*
+!.env.example

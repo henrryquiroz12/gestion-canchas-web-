@@ -12,6 +12,7 @@ import com.canchas.web.repository.ReservationRepository;
 import com.canchas.web.service.BusinessConfigurationService;
 import com.canchas.web.service.CourtBlockService;
 import com.canchas.web.service.CourtService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +20,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -32,6 +34,7 @@ public class CourtBlockServiceImpl implements CourtBlockService {
     private final Clock clock;
     private final com.canchas.web.repository.ReservationHoldRepository holdRepository;
 
+    @Autowired
     public CourtBlockServiceImpl(CourtBlockRepository courtBlockRepository,
                                  ReservationRepository reservationRepository,
                                  CourtService courtService,
@@ -262,7 +265,7 @@ public class CourtBlockServiceImpl implements CourtBlockService {
     @Override
     public List<CourtBlock> findAllActive() {
         return courtBlockRepository.findAll().stream()
-                .filter(block -> block.isActive())
+                .filter(CourtBlock::isActive)
                 .collect(Collectors.toList());
     }
 
@@ -277,7 +280,7 @@ public class CourtBlockServiceImpl implements CourtBlockService {
         List<CourtBlockGroupDTO> result = new ArrayList<>();
 
         for (List<CourtBlock> blocks : groupedByCourtAndDate.values()) {
-            blocks.sort(Comparator.comparing(block -> block.getStartTime()));
+            blocks.sort(Comparator.comparing(CourtBlock::getStartTime));
             Court court = blocks.get(0).getCourt();
             LocalDate date = blocks.get(0).getDate();
 
@@ -339,9 +342,9 @@ public class CourtBlockServiceImpl implements CourtBlockService {
             }
         }
 
-        result.sort(Comparator.comparing((CourtBlockGroupDTO group) -> group.getDate()).reversed()
-                .thenComparing(group -> group.getCourtName())
-                .thenComparing(group -> group.getStartTime()));
+        result.sort(Comparator.comparing(CourtBlockGroupDTO::getDate).reversed()
+                .thenComparing(CourtBlockGroupDTO::getCourtName)
+                .thenComparing(CourtBlockGroupDTO::getStartTime));
 
         return result;
     }

@@ -17,6 +17,8 @@ public interface ReservationHoldRepository extends JpaRepository<ReservationHold
     @Query("SELECT h FROM ReservationHold h WHERE h.ownerKey = :owner")
     Optional<ReservationHold> lockOwner(@Param("owner") String owner);
 
+    Optional<ReservationHold> findFirstByReservationId(Long reservationId);
+
     @Query("SELECT h FROM ReservationHold h WHERE h.court.id = :court AND h.date = :date AND h.status = com.canchas.web.model.ReservationHold.Status.ACTIVE AND h.expiresAt > :now")
     List<ReservationHold> findActive(@Param("court") Long court, @Param("date") LocalDate date, @Param("now") LocalDateTime now);
 

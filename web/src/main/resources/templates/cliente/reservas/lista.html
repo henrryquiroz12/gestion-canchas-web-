@@ -50,38 +50,40 @@
             <a th:href="@{/canchas}" class="btn btn-primary mt-3">Ir a reservar</a>
         </div>
 
-        <div th:unless="${#lists.isEmpty(misAlquileres)}" class="table-responsive" style="background: white; border-radius: 12px; border: 1px solid var(--fqs-border); box-shadow: var(--shadow-sm); overflow: hidden;">
-            <table class="table-custom" style="width: 100%; border-collapse: collapse;">
-                <thead style="background: var(--fqs-navy, #0F172A); color: white;">
-                    <tr>
-                        <th style="padding: 14px 18px; text-align: left; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Cancha</th>
-                        <th style="padding: 14px 18px; text-align: left; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Fecha</th>
-                        <th style="padding: 14px 18px; text-align: left; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Horario</th>
-                        <th style="padding: 14px 18px; text-align: left; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Monto</th>
-                        <th style="padding: 14px 18px; text-align: left; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Estado</th>
-                        <th style="padding: 14px 18px; text-align: left; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Acción</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="alquiler : ${misAlquileres}" style="border-bottom: 1px solid var(--fqs-border, #E2E8F0);">
-                        <td style="padding: 14px 18px; font-weight: 600; color: var(--fqs-navy);" th:text="${alquiler.cancha.nombre}"></td>
-                        <td style="padding: 14px 18px; color: var(--fqs-text);" th:text="${#temporals.format(alquiler.fechaAlquiler, 'dd/MM/yyyy')}"></td>
-                        <td style="padding: 14px 18px; color: var(--fqs-text);" th:text="${alquiler.horaInicio} + ' - ' + (${#strings.startsWith(alquiler.horaFin, '00:00')} ? '24:00' : ${alquiler.horaFin})"></td>
-                        <td style="padding: 14px 18px; font-weight: 700; color: var(--fqs-primary-hover);" th:text="'S/ ' + ${alquiler.montoTotal}"></td>
-                        <td style="padding: 14px 18px;">
-                            <span class="badge-estado"
-                                  th:classappend="${alquiler.estado.name() == 'PENDIENTE'} ? 'badge-pendiente' :
-                                                  (${alquiler.estado.name() == 'CONFIRMADO'} ? 'badge-confirmado' :
-                                                  (${alquiler.estado.name() == 'COMPLETADO'} ? 'badge-completado' :
-                                                  'badge-cancelado'))"
-                                  th:text="${alquiler.estado}"></span>
-                        </td>
-                        <td style="padding: 14px 18px;">
-                            <a th:href="@{/cliente/reservas/{id}(id=${alquiler.id})}" class="btn btn-outline btn-sm" style="padding: 5px 14px; font-size: 0.85rem; border-radius: 6px;">Ver detalle</a>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+        <div th:unless="${#lists.isEmpty(misAlquileres)}" class="reservations-results">
+            <div class="reservations-scroll" role="region" aria-label="Tabla de reservas" tabindex="0">
+                <table class="table-custom" style="width: 100%; border-collapse: collapse;">
+                    <thead style="background: var(--fqs-navy, #0F172A); color: white;">
+                        <tr>
+                            <th style="padding: 14px 18px; text-align: left; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Cancha</th>
+                            <th style="padding: 14px 18px; text-align: left; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Fecha</th>
+                            <th style="padding: 14px 18px; text-align: left; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Horario</th>
+                            <th style="padding: 14px 18px; text-align: left; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Monto</th>
+                            <th style="padding: 14px 18px; text-align: left; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Estado</th>
+                            <th style="padding: 14px 18px; text-align: left; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="alquiler : ${misAlquileres}" style="border-bottom: 1px solid var(--fqs-border, #E2E8F0);">
+                            <td style="padding: 14px 18px; font-weight: 600; color: var(--fqs-navy);" th:text="${alquiler.cancha.nombre}"></td>
+                            <td style="padding: 14px 18px; color: var(--fqs-text);" th:text="${#temporals.format(alquiler.fechaAlquiler, 'dd/MM/yyyy')}"></td>
+                            <td style="padding: 14px 18px; color: var(--fqs-text);" th:text="${alquiler.horaInicio} + ' - ' + (${#strings.startsWith(alquiler.horaFin, '00:00')} ? '24:00' : ${alquiler.horaFin})"></td>
+                            <td style="padding: 14px 18px; font-weight: 700; color: var(--fqs-primary-hover);" th:text="'S/ ' + ${alquiler.montoTotal}"></td>
+                            <td style="padding: 14px 18px;">
+                                <span class="badge-estado"
+                                      th:classappend="${alquiler.estado.name() == 'PENDIENTE'} ? 'badge-pendiente' :
+                                                      (${alquiler.estado.name() == 'CONFIRMADO'} ? 'badge-confirmado' :
+                                                      (${alquiler.estado.name() == 'COMPLETADO'} ? 'badge-completado' :
+                                                      'badge-cancelado'))"
+                                      th:text="${alquiler.estado}"></span>
+                            </td>
+                            <td style="padding: 14px 18px;">
+                                <a th:href="@{/cliente/reservas/{id}(id=${alquiler.id})}" class="btn btn-outline btn-sm" style="padding: 5px 14px; font-size: 0.85rem; border-radius: 6px;">Ver detalle</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
             <!-- Paginación estilo maqueta -->
             <div th:replace="~{fragments/pagination :: pager(${clientReservationsPage.number}, ${clientReservationsPage.totalPages}, ${clientReservationsPage.totalElements}, ${clientReservationsPage.size}, '/cliente/reservas', 'estado', ${estadoFiltro})}"></div>

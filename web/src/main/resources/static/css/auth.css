@@ -129,6 +129,26 @@
     text-decoration: underline;
 }
 
+.auth-footer-link {
+    color: var(--fqs-primary-hover, #059669);
+    font-size: .86rem;
+    font-weight: 600;
+}
+
+.auth-message {
+    margin-bottom: 1rem;
+    padding: .85rem 1rem;
+    border-radius: 8px;
+    font-size: .92rem;
+    line-height: 1.5;
+}
+
+.auth-message--success {
+    border: 1px solid #a7f3d0;
+    background: #ecfdf5;
+    color: #065f46;
+}
+
 /* Grid para registro */
 .form-row {
     display: grid;

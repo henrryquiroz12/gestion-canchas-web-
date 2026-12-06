@@ -156,7 +156,8 @@ class ReservationHoldFlowTest {
         mvc.perform(post("/registro").session(first).with(csrf()).param("dni", dni).param("username", username)
                 .param("fullName", "María Peña Prueba").param("email", username + "@gmail.com")
                 .param("phoneNumber", "912345678").param("department", "LIMA").param("province", "Lima")
-                .param("gender", "FEMALE").param("password", "Password123!").param("confirmPassword", "Password123!"))
+                .param("gender", "FEMALE").param("password", "Password123!").param("confirmPassword", "Password123!")
+                .param("acceptedPolicies", "true"))
                 .andExpect(redirectedUrl("/login?registroExitoso=true"));
         User registered = users.findByUsername(username).orElseThrow(); createdUsers.add(registered.getId());
         mvc.perform(get("/login").session(first)).andExpect(content().string(containsString(hold.token())));

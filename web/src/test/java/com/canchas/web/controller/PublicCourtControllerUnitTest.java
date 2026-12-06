@@ -32,17 +32,6 @@ public class PublicCourtControllerUnitTest {
         MockitoAnnotations.openMocks(this);
     }
 
-    private List<Court> courtsAttribute(Model model) {
-        Object attribute = model.getAttribute("canchas");
-        if (!(attribute instanceof List<?> courts)) {
-            throw new AssertionError("El atributo canchas no contiene una lista");
-        }
-        return courts.stream()
-                .filter(Court.class::isInstance)
-                .map(Court.class::cast)
-                .toList();
-    }
-
     @Test
     public void listCourts_ShouldReturnCatalogWithFilters() {
         Court c1 = new Court(1L, "Cancha 1", Court.CourtType.NORMAL, new BigDecimal("40.00"), "Desc", null, true);
@@ -55,26 +44,26 @@ public class PublicCourtControllerUnitTest {
         // Test normal list
         String view = controller.listCourts(null, "numero", model);
         assertEquals("canchas/listado", view);
-        List<Court> canchas = courtsAttribute(model);
+        List<Court> canchas = (List<Court>) model.getAttribute("canchas");
         assertEquals(2, canchas.size());
 
         // Test filter NORMAL
         model = new ConcurrentModel();
         controller.listCourts("NORMAL", "numero", model);
-        canchas = courtsAttribute(model);
+        canchas = (List<Court>) model.getAttribute("canchas");
         assertEquals(1, canchas.size());
         assertEquals(Court.CourtType.NORMAL, canchas.get(0).getType());
 
         // Test invalid filter (should be ignored and return 2)
         model = new ConcurrentModel();
         controller.listCourts("INVALIDO", "numero", model);
-        canchas = courtsAttribute(model);
+        canchas = (List<Court>) model.getAttribute("canchas");
         assertEquals(2, canchas.size());
 
         // Test sort precioDesc
         model = new ConcurrentModel();
         controller.listCourts(null, "precioDesc", model);
-        canchas = courtsAttribute(model);
+        canchas = (List<Court>) model.getAttribute("canchas");
         assertEquals(2, canchas.size());
         assertEquals(new BigDecimal("60.00"), canchas.get(0).getHourlyRate());
     }

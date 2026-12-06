@@ -1,6 +1,7 @@
 package com.canchas.web.service;
 
 import com.canchas.web.dto.AvailableSlotDTO;
+import com.canchas.web.dto.EffectiveOperatingHoursDTO;
 import com.canchas.web.dto.ReservationRequestDTO;
 import com.canchas.web.exception.*;
 import com.canchas.web.model.*;

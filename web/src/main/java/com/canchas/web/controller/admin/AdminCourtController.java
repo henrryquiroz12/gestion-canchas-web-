@@ -50,9 +50,9 @@ public class AdminCourtController {
         try {
             Court updated = courtService.update(id, court);
             if (isAjax) {
-                return ResponseEntity.ok(Map.of("mensaje", "Cancha " + updated.getName() + " actualizada correctamente."));
+                return ResponseEntity.ok(Map.of("mensaje", "La cancha '" + updated.getName() + "' fue editada correctamente."));
             }
-            ra.addFlashAttribute("mensajeExito", "Cancha " + updated.getName() + " actualizada correctamente.");
+            ra.addFlashAttribute("mensajeExito", "La cancha '" + updated.getName() + "' fue editada correctamente.");
         } catch (RuntimeException ex) {
             if (isAjax) {
                 return ResponseEntity.badRequest().body(Map.of("global", ex.getMessage()));

@@ -176,6 +176,15 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!firstInvalid) firstInvalid = confirmPassword;
         }
 
+        const acceptedPolicies = document.getElementById('acceptedPolicies');
+        const policiesError = document.getElementById('acceptedPoliciesError');
+        if (policiesError) policiesError.textContent = '';
+        if (!acceptedPolicies || !acceptedPolicies.checked) {
+            if (policiesError) policiesError.textContent = 'Debes aceptar los Términos y Condiciones y la Política de Privacidad.';
+            valid = false;
+            if (!firstInvalid) firstInvalid = acceptedPolicies;
+        }
+
         if (!valid && firstInvalid) {
             firstInvalid.focus();
         }

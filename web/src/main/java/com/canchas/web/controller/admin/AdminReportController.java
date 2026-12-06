@@ -64,8 +64,8 @@ public class AdminReportController {
 
         BigDecimal montoReservas = reservations.stream()
                 .filter(a -> a.getStatus() != Reservation.ReservationStatus.CANCELADO)
-                .map(reservation -> reservation.getTotalAmount())
-                .reduce(BigDecimal.ZERO, (a, b) -> a.add(b));
+                .map(Reservation::getTotalAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         // Reporte por Cancha
         Map<String, Map<String, Object>> reservasPorCancha = new HashMap<>();

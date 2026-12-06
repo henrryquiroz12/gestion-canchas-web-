@@ -2,6 +2,8 @@ package com.canchas.web.controller.admin;
 
 import com.canchas.web.dto.EffectiveOperatingHoursDTO;
 import com.canchas.web.model.BusinessConfiguration;
+import com.canchas.web.model.Court;
+import com.canchas.web.model.CourtBlock;
 import com.canchas.web.model.DailyOperatingHours;
 import com.canchas.web.service.BusinessConfigurationService;
 import com.canchas.web.service.CourtBlockService;
