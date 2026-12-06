@@ -40,8 +40,21 @@ class PasswordResetServiceTest {
     void mailFailureInvalidatesTokenWithoutLoggingSensitiveExceptionData() {
         when(tokenService.issueForEmail("client@example.com")).thenReturn(Optional.of(
                 new PasswordResetTokenService.IssuedToken("client@example.com", "Client Name", "A".repeat(43), "b".repeat(64))));
-        doThrow(new org.springframework.mail.MailSendException("SMTP recipient and message details"))
+        doThrow(new PasswordResetEmailException("El proveedor de correo rechazó el envío",
+                "org.springframework.web.client.HttpClientErrorException$Unauthorized", 401))
                 .when(emailSender).send(anyString(), anyString(), anyString());
+        PasswordResetService service = new PasswordResetService(tokenService, emailSender);
+
+        service.requestReset("client@example.com");
+
+        verify(tokenService).invalidate("b".repeat(64));
+    }
+
+    @Test
+    void unexpectedSenderFailureAlsoInvalidatesToken() {
+        when(tokenService.issueForEmail("client@example.com")).thenReturn(Optional.of(
+                new PasswordResetTokenService.IssuedToken("client@example.com", "Client Name", "A".repeat(43), "b".repeat(64))));
+        doThrow(new IllegalStateException("boom")).when(emailSender).send(anyString(), anyString(), anyString());
         PasswordResetService service = new PasswordResetService(tokenService, emailSender);
 
         service.requestReset("client@example.com");

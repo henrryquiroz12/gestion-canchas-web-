@@ -3,7 +3,6 @@ package com.canchas.web.service;
 import lombok.RequiredArgsConstructor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.springframework.mail.MailException;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -17,10 +16,16 @@ public class PasswordResetService {
         tokenService.issueForEmail(email).ifPresent(issued -> {
             try {
                 emailSender.send(issued.email(), issued.fullName(), issued.rawToken());
-            } catch (MailException exception) {
-                // Do not log the exception: SMTP errors can contain recipient or message data.
+            } catch (PasswordResetEmailException exception) {
+                // Solo la clase y el código HTTP: nunca la clave, el token, el destinatario ni el cuerpo.
                 tokenService.invalidate(issued.tokenHash());
-                log.warn("Password reset email delivery failed");
+                log.warn("Password reset email delivery failed: exceptionClass={}, httpStatus={}",
+                        exception.getFailureType(),
+                        exception.getHttpStatus() == null ? "n/a" : exception.getHttpStatus());
+            } catch (RuntimeException exception) {
+                tokenService.invalidate(issued.tokenHash());
+                log.warn("Password reset email delivery failed: exceptionClass={}, httpStatus=n/a",
+                        exception.getClass().getName());
             }
         });
     }
